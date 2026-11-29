@@ -1,0 +1,20 @@
+Model,Parameter,Value,CV F1 mean
+SVM (linear),C,0.01,0.9331
+SVM (linear),C,0.1,0.93
+SVM (linear),C,1,0.935
+SVM (linear),C,10,0.9332
+SVM (linear),C,100,0.9421
+Logistic Regression,C,0.01,0.9146
+Logistic Regression,C,0.1,0.9607
+Logistic Regression,C,1,0.9438
+Logistic Regression,C,10,0.9413
+Logistic Regression,C,100,0.9469
+Random Forest,max_depth,None,0.9537
+Random Forest,max_depth,5,0.9568
+Random Forest,max_depth,7,0.9533
+Random Forest,max_depth,10,0.9537
+Random Forest,max_depth,15,0.9537
+Random Forest,n_estimators,50,0.9419
+Random Forest,n_estimators,100,0.954
+Random Forest,n_estimators,200,0.9568
+Random Forest,n_estimators,300,0.9568

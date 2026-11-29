@@ -1,0 +1,10 @@
+Model,Class,Precision,Recall,F1,Support
+SVM (linear),Benign,0.974,1.0,0.9868,75
+SVM (linear),Malignant,1.0,0.9487,0.9737,39
+SVM (linear),accuracy,,,0.9825,114
+Logistic Regression,Benign,1.0,1.0,1.0,75
+Logistic Regression,Malignant,1.0,1.0,1.0,39
+Logistic Regression,accuracy,,,1.0,114
+Random Forest,Benign,0.96,0.96,0.96,75
+Random Forest,Malignant,0.9231,0.9231,0.9231,39
+Random Forest,accuracy,,,0.9474,114

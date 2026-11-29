@@ -1,0 +1,31 @@
+,Benign (B),Malignant (M),difference
+radius_mean,12.15,17.46,5.31
+texture_mean,17.91,21.6,3.69
+perimeter_mean,78.08,115.37,37.29
+area_mean,462.79,978.38,515.59
+smoothness_mean,0.09,0.1,0.01
+compactness_mean,0.08,0.15,0.07
+concavity_mean,0.05,0.16,0.11
+concave points_mean,0.03,0.09,0.06
+symmetry_mean,0.17,0.19,0.02
+fractal_dimension_mean,0.06,0.06,0.0
+radius_se,0.28,0.61,0.33
+texture_se,1.22,1.21,-0.01
+perimeter_se,2.0,4.32,2.32
+area_se,21.14,72.67,51.53
+smoothness_se,0.01,0.01,0.0
+compactness_se,0.02,0.03,0.01
+concavity_se,0.03,0.04,0.01
+concave points_se,0.01,0.02,0.01
+symmetry_se,0.02,0.02,0.0
+fractal_dimension_se,0.0,0.0,0.0
+radius_worst,13.38,21.13,7.75
+texture_worst,23.52,29.32,5.8
+perimeter_worst,87.01,141.37,54.36
+area_worst,558.9,1422.29,863.39
+smoothness_worst,0.12,0.14,0.02
+compactness_worst,0.18,0.37,0.19
+concavity_worst,0.17,0.45,0.28
+concave points_worst,0.07,0.18,0.11
+symmetry_worst,0.27,0.32,0.05
+fractal_dimension_worst,0.08,0.09,0.01

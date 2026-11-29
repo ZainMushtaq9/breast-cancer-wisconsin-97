@@ -1,0 +1,31 @@
+Feature,Importance
+area_worst,0.1355
+perimeter_worst,0.1335
+concave points_worst,0.1271
+concave points_mean,0.0963
+radius_worst,0.079
+radius_mean,0.0609
+concavity_mean,0.0501
+area_mean,0.0414
+concavity_worst,0.0394
+perimeter_mean,0.0382
+area_se,0.0328
+compactness_worst,0.0204
+compactness_mean,0.0161
+texture_worst,0.0157
+texture_mean,0.0152
+radius_se,0.0119
+smoothness_worst,0.0107
+perimeter_se,0.0106
+concavity_se,0.0105
+fractal_dimension_worst,0.0089
+symmetry_worst,0.0083
+fractal_dimension_mean,0.0052
+smoothness_mean,0.0048
+concave points_se,0.0048
+smoothness_se,0.0047
+symmetry_mean,0.0045
+compactness_se,0.0043
+fractal_dimension_se,0.0037
+texture_se,0.0033
+symmetry_se,0.0024

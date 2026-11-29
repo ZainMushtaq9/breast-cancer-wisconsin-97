@@ -1,0 +1,31 @@
+Feature,Correlation with target
+concave points_worst,0.794
+perimeter_worst,0.783
+concave points_mean,0.777
+radius_worst,0.776
+perimeter_mean,0.743
+area_worst,0.734
+radius_mean,0.73
+area_mean,0.709
+concavity_mean,0.696
+concavity_worst,0.66
+compactness_mean,0.597
+compactness_worst,0.591
+radius_se,0.567
+perimeter_se,0.556
+area_se,0.548
+texture_worst,0.457
+smoothness_worst,0.421
+symmetry_worst,0.416
+texture_mean,0.415
+concave points_se,0.408
+smoothness_mean,0.359
+symmetry_mean,0.33
+fractal_dimension_worst,0.324
+compactness_se,0.293
+concavity_se,0.254
+fractal_dimension_se,0.078
+smoothness_se,-0.067
+fractal_dimension_mean,-0.013
+texture_se,-0.008
+symmetry_se,-0.007
