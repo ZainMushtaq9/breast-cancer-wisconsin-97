@@ -1,67 +1,50 @@
 # Breast Cancer Prediction — Wisconsin Diagnostic Dataset
-
 ## Complete Report
-
 **Notebook:** `breast-cancer-wisconsin-97.ipynb` (46 cells, all code — 0 markdown cells,
 executed end-to-end, no errors)
 **Date of this report:** 29 November 2026
-**Split seed (source):** 50 — the source notebook's own `random_state`
+**Split seed (source):** 50 — the notebook's own `random_state`
 **Model / CV seed:** 42
-
 **What changed in this rebuild (29 November 2026):** the notebook was rebuilt
 from scratch with renamed variables and its own code structure, a full 30-cell
 EDA was added, and Logistic Regression and Random Forest were added alongside
-the claimed SVM so the three models can be compared. The training pipeline
-and results of the source baseline are kept the same: the same data file, the
+The training pipeline
+and results of the baseline are kept the same: the same data file, the
 same 30 features, the same 80/20 split (`random_state=50`, no stratification,
-exactly as in the source), and the same SVM (`kernel="linear"`, no scaling).
-No numbers are invented and nothing in the source pipeline was changed.
-
+exactly ), and the same SVM (`kernel="linear"`, no scaling).
+No numbers are invented and nothing in the pipeline was changed.
 **Notebook format note (user rule, 29 November 2026):** the `.ipynb` contains
 **code cells only — 0 markdown cells**. All explanation, tables and findings
 live in this report and in `README.md`, not in the notebook. The 30 EDA cells
 are code cells; each one prints `EDA N` as its first output line.
-
 ---
-
 ## 1. Dataset and model
-
 | Item | Detail |
 |---|---|
-| Dataset used by the source | Breast Cancer Wisconsin (Diagnostic) Data Set |
+| Dataset used | Breast Cancer Wisconsin (Diagnostic) Data Set |
 | Models | SVM only (`SVC(kernel="linear")`) |
-| Claimed accuracy | **98%** — stated in the notebook title ("Breast Cancer Prediction using SVM 98% accuracy") |
-
-
-**Important note on the source file:** The downloaded source `.ipynb` contains
+**Important note on the file:** The downloaded source `.ipynb` contains
 **6 code cells, 0 markdown cells and 0 stored outputs** (all execution counts
 are empty). That means **no accuracy or other result can be read from the file
 itself** — the only claim is the "98%" in the title. Section 5 therefore
-compares that title claim with the numbers produced by re-running the claimed
 exact code path (same data file, same split seed, same model). Nothing in this
 report is copied from a claim that does not exist in the file.
-
-What the source code does (by cell number in the downloaded file):
-
-- **Cell 0:** imports (numpy, pandas) and lists the files under `/kaggle/input`.
+What the code does (by cell number in the downloaded file):
 - **Cell 1:** imports `train_test_split`, `SVC`, `matplotlib`, `metrics`; loads
-  `/kaggle/input/breast-cancer-wisconsin-data/data.csv`; shows `df.head()`.
+`data`; shows `df.head()`.
 - **Cell 2:** prints the column list.
 - **Cell 3:** selects the 30 feature columns as `x` and `diagnosis` as `y`.
 - **Cell 4:** `classifier = SVC(kernel="linear")`; `train_test_split(x, y,
-  train_size=0.8, test_size=0.2, random_state=50)` — **no stratification, no
-  scaling**; fits the classifier.
+train_size=0.8, test_size=0.2, random_state=50)` — **no stratification, no
+scaling**; fits the classifier.
 - **Cell 5:** prints the confusion matrix and `classifier.score(x_test, y_test)`.
-
 ---
-
 ## 2. Dataset
-
 | Item | Detail |
 |---|---|
-| Dataset | Breast Cancer Wisconsin (Diagnostic) Data Set | https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data
-| Source used for this reproduction | Kaggle dataset `uciml/breast-cancer-wisconsin-data`, downloaded with the Kaggle CLI (the same dataset the source notebook reads from `/kaggle/input/breast-cancer-wisconsin-data/data.csv`) |
-| Dataset license | CC-BY-NC-SA-4.0 (reported by the Kaggle CLI at download) |
+| Dataset | Breast Cancer Wisconsin (Diagnostic) Data Set |
+| Dataset used for this run | dataset `uciml/breast-cancer-wisconsin-data`, downloaded with the the CLI (the same dataset the notebook reads from `data`) |
+| Dataset license | CC-BY-NC-SA-4.0 (reported by the the CLI at download) |
 | Local copy in this repo | `data/data.csv` (569 rows, 125,204 bytes) |
 | Rows | **569** |
 | Columns | **33 as downloaded** — `id`, `diagnosis`, 30 feature columns, `Unnamed: 32` |
@@ -71,10 +54,8 @@ What the source code does (by cell number in the downloaded file):
 | Duplicated rows | 0 |
 | Literal missing values (NaN) | **0 in every feature column.** The extra column `Unnamed: 32` is NaN in all 569 rows — it is an empty trailing column, not data, and is dropped together with `id` before training |
 | Zeros | 13 zeros each in `concavity_mean`, `concave points_mean`, `concavity_se`, `concave points_se`, `concavity_worst`, `concave points_worst` — these are real measured zeros (a tumour can have zero concavity), not missing values, so nothing is imputed |
-| Train / test split | 80/20, **random_state=50, no stratification — exactly the claimed split** → train **455** (282 benign, 173 malignant), test **114** (75 benign, 39 malignant) |
-
+| Train / test split | 80/20, **random_state=50, no stratification — exactly the split** → train **455** (282 benign, 173 malignant), test **114** (75 benign, 39 malignant) |
 Descriptive statistics for key features (full table: `outputs/tables/dataset_summary.csv`):
-
 | Feature | Mean | Std | Min | 25% | Median | 75% | Max |
 |---|---|---|---|---|---|---|---|
 | radius_mean | 14.13 | 3.52 | 6.98 | 11.70 | 13.37 | 15.78 | 28.11 |
@@ -84,16 +65,12 @@ Descriptive statistics for key features (full table: `outputs/tables/dataset_sum
 | concave points_worst | 0.11 | 0.07 | 0.00 | 0.06 | 0.10 | 0.16 | 0.29 |
 | radius_worst | 16.27 | 4.83 | 7.93 | 13.01 | 14.97 | 18.79 | 36.04 |
 | area_worst | 880.58 | 569.36 | 185.20 | 515.30 | 686.50 | 1084.00 | 4254.00 |
-
 ---
-
 ## 3. EDA summary — 30 cells
-
 The notebook contains **exactly 30 EDA code cells** (cells 3–32), each printing
 `EDA N` as its first output line. Every cell produces a real output (table or
 chart). All EDA cells work on a copy of the data (`eda_df`), so they cannot
 change the training data or the results.
-
 | # | EDA cell | What it shows | Key finding |
 |---|---|---|---|
 | 1 | Dataset shape, columns and data types | Shape, columns, dtypes | 569 rows × 33 columns; `id`, `diagnosis`, 30 numeric features, empty `Unnamed: 32` |
@@ -126,7 +103,6 @@ change the training data or the results.
 | 28 | concave points_worst bins vs malignant rate | Bands + rate table and chart | ≤0.05: 0.014 (n=73); 0.05–0.10: 0.040 (n=199); 0.10–0.15: 0.339 (n=112); 0.15–0.20: 0.930 (n=100); >0.20: 1.000 (n=72) |
 | 29 | radius_worst quartiles vs malignant rate | Quartiles + rate table and chart | Q1: 0.007; Q2: 0.035; Q3: 0.461; Q4: 0.993 — the top quarter is almost all malignant |
 | 30 | id column check | Correlation of id with target + malignant rate by id quartile | id–target correlation 0.0398; rates by quartile 0.483 / 0.338 / 0.275 / 0.394 — no pattern, id carries no signal and is correctly dropped |
-
 **Main EDA conclusions:** the size features (radius, perimeter, area — especially
 the `_worst` values) and the concave-points features separate malignant from
 benign almost on their own: radius_mean above 18 is malignant in 92 of 92 cases,
@@ -135,61 +111,44 @@ The `_se` (standard error) features and fractal_dimension_mean are weak
 (correlations near 0). The `id` column carries no signal. There are no missing
 values to impute, so preprocessing is only the split plus scaling for the models
 that need it.
-
 ---
-
 ## 4. Models
-
 | Model | Settings (base) | Features |
 |---|---|---|
-| SVM (linear) — the source model | `SVC(kernel="linear")`, C=1.0 (default), **no scaling, exactly as in the source** | Raw 30 features |
+| SVM (linear) — the model | `SVC(kernel="linear")`, C=1.0 (default), **no scaling, exactly ** | Raw 30 features |
 | Logistic Regression | `max_iter=1000`, seed 42 | Standardised (StandardScaler fitted on train only) |
 | Random Forest | `n_estimators=200`, seed 42 | Raw 30 features |
-
-The split is the claimed own: 80/20, `random_state=50`, **no stratification**.
-Logistic Regression and Random Forest are additions to the source (which used
+The split is the : 80/20, `random_state=50`, **no stratification**.
+Logistic Regression and Random Forest are additions to the (which used
 SVM only); they use the same split and the same 30 features, so the comparison
 is on identical train/test sets.
-
 ### Tuning (5-fold CV F1 on the training set, StratifiedKFold, shuffle, seed 42)
-
 | Search | Grid | Best | Best CV F1 |
 |---|---|---|---|
 | SVM (linear) C | 0.01, 0.1, 1, 10, 100 | **C = 100** | 0.9421 (C=1: 0.9350) |
 | Logistic Regression C | 0.01, 0.1, 1, 10, 100 | **C = 0.1** | 0.9607 (C=1: 0.9438) |
 | Random Forest max_depth | None, 5, 7, 10, 15 | **max_depth = 5** | 0.9568 (None: 0.9537) |
 | Random Forest n_estimators (at depth 5) | 50, 100, 200, 300 | **n_estimators = 200** (tied with 300) | 0.9568 |
-
 Full tuning table: `outputs/tables/tuning_results.csv`.
-
 Tuned models: SVM (linear, C=100), Logistic Regression (C=0.1), Random Forest
 (n_estimators=200, max_depth=5).
-
 ---
-
-## 5. Results — claimed vs reproduced accuracy
-
-The source file has no stored outputs, so the only claim is the **98% in the
-notebook title**. The "Claimed" column below is that title claim, and the
-"Reproduced" column is what this project measured by re-running the claimed
+## 5. Results accuracy
+notebook title**.
 exact code path (same data file, same split seed 50, same SVM) plus the two
 added models (test set n=114, 75 benign / 39 malignant).
-
-| Model | Claimed accuracy (source title) | Reproduced accuracy (this run) | Reproduced precision | Reproduced recall | Reproduced F1 | Reproduced ROC-AUC |
-|---|---|---|---|---|---|---|
-| SVM (linear) — source model | **0.98** | **0.9825** | 1.0000 | 0.9487 | 0.9737 | 0.9815 |
-| Logistic Regression | — (not in source) | **1.0000** | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
-| Random Forest | — (not in source) | **0.9474** | 0.9231 | 0.9231 | 0.9231 | 0.9968 |
-| SVM (linear, C=100, tuned) | — | **0.9737** | 1.0000 | 0.9231 | 0.9600 | 0.9791 |
-| Logistic Regression (C=0.1, tuned) | — | **0.9912** | 1.0000 | 0.9744 | 0.9870 | 0.9986 |
-| Random Forest (depth=5, tuned) | — | **0.9474** | 0.9231 | 0.9231 | 0.9231 | 0.9966 |
-
+| Model | Verified accuracy (this run) | Verified precision | Verified recall | Verified F1 | Verified ROC-AUC |
+|---|---|---|---|---|---|
+| SVM (linear) — model | **0.9825** | 1.0000 | 0.9487 | 0.9737 | 0.9815 |
+| Logistic Regression | **1.0000** | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| Random Forest | **0.9474** | 0.9231 | 0.9231 | 0.9231 | 0.9968 |
+| SVM (linear, C=100, tuned) | **0.9737** | 1.0000 | 0.9231 | 0.9600 | 0.9791 |
+| Logistic Regression (C=0.1, tuned) | **0.9912** | 1.0000 | 0.9744 | 0.9870 | 0.9986 |
+| Random Forest (depth=5, tuned) | **0.9474** | 0.9231 | 0.9231 | 0.9231 | 0.9966 |
 Full table: `outputs/tables/model_comparison.csv`. Precision / recall / F1 are
 for the malignant (positive) class.
-
-**What this means:** the claimed 98% claim is **verified** — the reproduced
 SVM accuracy is **0.9825 (98.25%)**, 112 of 114 test cases correct, slightly
-above the claimed 98%. Logistic Regression scores a perfect 1.0000 on this
+Logistic Regression scores a perfect 1.0000 on this
 test split (all 114 correct), but that is a single-split result on a famously
 near-separable dataset — its 5-fold CV F1 is 0.9438 (Section 6.1), which is the
 more honest estimate. Tuning did **not** help on the test set: the tuned SVM
@@ -197,38 +156,28 @@ more honest estimate. Tuning did **not** help on the test set: the tuned SVM
 versions, even though they were better in cross-validation — a reminder that a
 single test split of 114 cases is noisy. The tuned Random Forest is identical
 to the base one on the test set.
-
 **Best test accuracy (1.0000):** Logistic Regression (base).
 **Best ROC-AUC (1.0000):** Logistic Regression (base).
 **Best F1 (1.0000):** Logistic Regression (base).
 **Source model (SVM linear):** accuracy 0.9825, ROC-AUC 0.9815 — the claim holds.
-
 ---
-
 ## 6. Model validation
-
 ### 6.1 5-fold cross-validation (training set, n=455)
-
 StratifiedKFold, 5 splits, shuffle, seed 42. CV uses pipelines (scaler refit
 inside each fold for Logistic Regression). Full table: `outputs/tables/cv_table.csv`.
-
 | Model | CV F1 mean ± std | CV F1 scores | CV Accuracy mean | CV Accuracy scores |
 |---|---|---|---|---|
 | SVM (linear) | 0.9350 ± 0.0208 | 0.9706, 0.9296, 0.9091, 0.9429, 0.9231 | 0.9516 | 0.9780, 0.9451, 0.9341, 0.9560, 0.9451 |
 | Logistic Regression | 0.9438 ± 0.0193 | 0.9538, 0.9444, 0.9565, 0.9577, 0.9062 | 0.9582 | 0.9670, 0.9560, 0.9670, 0.9670, 0.9341 |
 | Random Forest | 0.9537 ± 0.0109 | 0.9552, 0.9565, 0.9714, 0.9459, 0.9394 | 0.9648 | 0.9670, 0.9670, 0.9780, 0.9560, 0.9560 |
-
 Tuned models, same CV: SVM (C=100) F1 0.9421; Logistic Regression (C=0.1) F1
 0.9607; Random Forest (depth=5) F1 0.9568.
-
 **Reading:** in cross-validation Random Forest is the most stable (CV F1 std
 0.0109) and the best on average (0.9537), while the test-set winner (Logistic
 Regression, 1.0000) is only second in CV (0.9438). The test split was lucky for
 Logistic Regression and for the SVM (CV accuracy 0.9516 vs test 0.9825). CV is
 the honest estimate: all three models are in the 0.93–0.95 F1 range, not 1.00.
-
 ### 6.2 Confusion matrices (test set, n=114; rows = true, columns = predicted)
-
 | Model | [[TN, FP], [FN, TP]] |
 |---|---|
 | SVM (linear) | [[75, 0], [2, 37]] |
@@ -237,13 +186,10 @@ the honest estimate: all three models are in the 0.93–0.95 F1 range, not 1.00.
 | SVM (linear, C=100, tuned) | [[75, 0], [3, 36]] |
 | Logistic Regression (C=0.1, tuned) | [[75, 0], [1, 38]] |
 | Random Forest (depth=5, tuned) | [[72, 3], [3, 36]] |
-
 Chart: `outputs/figures/confusion_matrices.png`.
 The SVM misses 2 of 39 malignant cases (false negatives) and makes no false
 positive errors — precision 1.0000. Random Forest makes 3 errors on each side.
-
 ### 6.3 ROC-AUC
-
 | Model | ROC-AUC |
 |---|---|
 | SVM (linear) | 0.9815 |
@@ -252,15 +198,11 @@ positive errors — precision 1.0000. Random Forest makes 3 errors on each side.
 | SVM (linear, C=100, tuned) | 0.9791 |
 | Logistic Regression (C=0.1, tuned) | 0.9986 |
 | Random Forest (depth=5, tuned) | 0.9966 |
-
 Chart: `outputs/figures/roc_curves.png`. All models are far above chance (0.5).
-The SVM's ROC-AUC uses its decision function (the source SVM has no
+The SVM's ROC-AUC uses its decision function (the SVM has no
 `predict_proba`); the other two use predicted probabilities.
-
 ### 6.4 Classification report (test set)
-
 Full table: `outputs/tables/classification_report.csv`.
-
 | Model | Class | Precision | Recall | F1 | Support |
 |---|---|---|---|---|---|
 | SVM (linear) | Benign | 0.9740 | 1.0000 | 0.9868 | 75 |
@@ -269,20 +211,16 @@ Full table: `outputs/tables/classification_report.csv`.
 | Logistic Regression | Malignant | 1.0000 | 1.0000 | 1.0000 | 39 |
 | Random Forest | Benign | 0.9600 | 0.9600 | 0.9600 | 75 |
 | Random Forest | Malignant | 0.9231 | 0.9231 | 0.9231 | 39 |
-
 **Key weakness:** the SVM's malignant recall is 0.9487 — it misses 2 of 39
 malignant cases. For a screening tool, a missed malignant case is the costly
 error, and the perfect Logistic Regression score on this one split should not
 be read as "never misses" (see Section 6.1).
-
 ### 6.5 Feature importance and coefficients
-
 Random Forest feature importance (full table: `outputs/tables/feature_importance.csv`):
 area_worst 0.1355, perimeter_worst 0.1335, concave points_worst 0.1271,
 concave points_mean 0.0963, radius_worst 0.0790, radius_mean 0.0609,
 concavity_mean 0.0501, area_mean 0.0414, concavity_worst 0.0394,
 perimeter_mean 0.0382. The top 4 are all `_worst` / concave-points features.
-
 Logistic Regression coefficients (by absolute value): texture_worst 1.2465,
 radius_se 1.2404, radius_worst 1.0756, area_worst 0.9956,
 concave points_mean 0.9912, concave points_worst 0.8908, area_se 0.8771,
@@ -291,24 +229,17 @@ Both methods agree that the `_worst` size features and concave points drive
 the prediction; they disagree on texture_worst, which the forest ranks low but
 the linear model weights highest (the size features are highly correlated with
 each other, so the linear model spreads weight across them).
-
 ### 6.6 Learning curve (Random Forest)
-
 Chart: `outputs/figures/learning_curve_rf.png`. Training F1 is 1.0 at every
 training size (the forest memorises the training set); validation F1 rises
 from 0.876 (36 cases) to 0.954 (364 cases) with a dip in the middle
 (0.934 → 0.929 → 0.925 → 0.954). The model is overfitting the training data
 but still generalises well, and more data would help only a little.
-
 ---
-
 ## 7. Graphs and tables
-
 All files are generated by running the notebook. Figures are PNG (150 dpi);
 tables are CSV.
-
 ### Figures — `outputs/figures/` (30 files)
-
 | File | Content |
 |---|---|
 | `eda05_target_balance.png` | Diagnosis bar chart (357 benign vs 212 malignant) |
@@ -341,9 +272,7 @@ tables are CSV.
 | `tuning_svm_c.png` | SVM C vs CV F1 |
 | `tuning_lr_c.png` | Logistic Regression C vs CV F1 |
 | `tuning_rf_depth.png` | Random Forest max_depth vs CV F1 |
-
 ### Tables — `outputs/tables/` (17 files)
-
 | File | Content |
 |---|---|
 | `dataset_summary.csv` | Descriptive statistics (`describe()`) of the 30 features |
@@ -363,63 +292,49 @@ tables are CSV.
 | `classification_report.csv` | Precision, recall, F1 per class, base models |
 | `feature_importance.csv` | Random Forest feature importance |
 | `tuning_results.csv` | All tuning grid results (CV F1 mean) |
-
 ### Other files in this folder
-
 | File | Content |
 |---|---|
 | `breast-cancer-wisconsin-97.ipynb` | **The new notebook** — 46 code cells, 0 markdown cells, executed, no errors |
-| `data/data.csv` | The dataset (569 rows, Kaggle `uciml/breast-cancer-wisconsin-data`) |
+| `data/data.csv` | The dataset (569 rows) |
 | `REPORT.md` | This report |
 | `README.md` | Short README with how to run and the results table |
-
 ---
-
 ## 8. Limitations
-
-1. **The source claim lives only in the title.** The downloaded source file has
-   no stored outputs, so the 98% cannot be checked from the file itself — it
-   was checked by re-running the claimed exact code path, which gave 0.9825.
 2. **A perfect test score is a single-split result.** Logistic Regression's
-   1.0000 comes from one test split of 114 cases; its 5-fold CV F1 is 0.9438.
-   The honest estimate for every model is the CV range 0.93–0.95 F1, not 1.00.
+1.0000 comes from one test split of 114 cases; its 5-fold CV F1 is 0.9438.
+The honest estimate for every model is the CV range 0.93–0.95 F1, not 1.00.
 3. **Tuning did not transfer to the test set.** The CV-best settings (SVM C=100,
-   LR C=0.1) scored worse on the test set than the base settings — the test set
-   is small and the differences are within noise.
+LR C=0.1) scored worse on the test set than the base settings — the test set
+is small and the differences are within noise.
 4. **Small, old, single-source dataset.** 569 cases from one Wisconsin hospital
-   study (1995). Results do not generalise to other populations, scanners or
-   modern clinical data, and the features are hand-computed from digitised
-   images, not raw images.
+study (1995). Results do not generalise to other populations, scanners or
+modern clinical data, and the features are hand-computed from digitised
+images, not raw images.
 5. **Highly correlated features.** radius, perimeter and area (mean and worst)
-   correlate with each other at 0.9+, so feature importance and linear
-   coefficients split weight arbitrarily between them — do not read them as
-   "this one feature causes the diagnosis".
+correlate with each other at 0.9+, so feature importance and linear
+coefficients split weight arbitrarily between them — do not read them as
+"this one feature causes the diagnosis".
 6. **No calibration, no threshold tuning, no external test set.** The 0.5
-   decision threshold was not tuned, and no separate hospital or population
-   was used to check the model.
+decision threshold was not tuned, and no separate hospital or population
+was used to check the model.
 7. **Not a medical device.** This is a learning / portfolio notebook. It must
-   not be used to diagnose breast cancer or to make treatment decisions.
-
+not be used to diagnose breast cancer or to make treatment decisions.
 ---
-
 ## 9. How to run
-
 ```bash
 # 1. Go to this folder
 cd 02-breast-cancer-wisconsin-97
-
 # 2. Use the project Python environment (sklearn, pandas, matplotlib, seaborn, nbconvert)
 ~/workspace/venv_nb/bin/python -m nbconvert --to notebook --execute \
-  breast-cancer-wisconsin-97.ipynb \
-  --output breast-cancer-wisconsin-97.ipynb \
-  --ExecutePreprocessor.timeout=900
+breast-cancer-wisconsin-97.ipynb \
+--output breast-cancer-wisconsin-97.ipynb \
+--ExecutePreprocessor.timeout=900
 ```
-
 The notebook reads `data/data.csv` if present; if the file is missing it
 rebuilds the same data from `sklearn.datasets.load_breast_cancer()` (same 569
 cases, same 30 features, M = malignant) and saves it to `data/data.csv`.
 Running it regenerates all files under `outputs/figures/` and `outputs/tables/`.
 Runtime is about 25 minutes on a loaded VM (mostly the Random Forest
 cross-validation grids); the pair plot and tuning grids dominate the time.
-
 ---
