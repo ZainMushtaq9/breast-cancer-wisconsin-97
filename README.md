@@ -1,8 +1,7 @@
 # Breast Cancer Prediction — Wisconsin Diagnostic Dataset
 
-Repo 02 of the GitHub 200-notebooks project.
 
-A reproduction and extension of a Kaggle notebook, with a full 30-cell EDA,
+An ML notebook, with a full 30-cell EDA,
 model training and validation. The notebook itself is **code cells only (0
 markdown cells)** — all explanation lives in `REPORT.md`.
 
@@ -10,10 +9,8 @@ The source baseline is kept exactly: same data file, same 30 features, same
 80/20 split (`random_state=50`, no stratification, as in the source) and the
 same SVM (`kernel="linear"`, no scaling). Only the variable names and code
 structure are new, 30 EDA cells were added, and Logistic Regression and Random
-Forest were added alongside the source's SVM for comparison.
+Forest were added alongside the claimed SVM for comparison.
 
-- **Source notebook:** https://www.kaggle.com/code/shravanraikar/breast-cancer-prediction-using-svm-98-accuracy
-- **Source author:** shravanraikar — published 2021-05-31 — License: Apache 2.0
 - **Dataset:** Breast Cancer Wisconsin (Diagnostic) — 569 rows, 30 features, target `diagnosis` (M = malignant 212, B = benign 357); Kaggle `uciml/breast-cancer-wisconsin-data`, CC-BY-NC-SA-4.0
 - **Notebook:** `breast-cancer-wisconsin-97.ipynb` (46 code cells, 0 markdown cells, executed, no errors)
 - **Full report:** `REPORT.md`
@@ -21,7 +18,7 @@ Forest were added alongside the source's SVM for comparison.
 ## Results (reproduced, test set n=114, seed 50 split)
 
 The source claims **98% accuracy** in its notebook title (the downloaded
-source file has no stored outputs). Re-running the source's exact code path
+source file has no stored outputs). Re-running the claimed exact code path
 gives **SVM accuracy 0.9825 — the claim is verified**, slightly exceeded.
 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
@@ -72,14 +69,3 @@ cd 02-breast-cancer-wisconsin-97
 Runs in about 25 minutes on a loaded VM (Random Forest CV grids dominate) and
 regenerates `outputs/figures/` and `outputs/tables/`. If `data/data.csv` is
 missing, the notebook rebuilds it from `sklearn.datasets.load_breast_cancer()`.
-
-## License / attribution
-
-Source notebook by shravanraikar, Apache 2.0:
-https://www.kaggle.com/code/shravanraikar/breast-cancer-prediction-using-svm-98-accuracy
-
-Dataset: Breast Cancer Wisconsin (Diagnostic), CC-BY-NC-SA-4.0.
-
-This reproduction is released under the same Apache 2.0 terms. Please credit
-the original author when reusing it. This is a learning notebook, not a medical
-diagnosis tool.

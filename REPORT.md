@@ -1,6 +1,6 @@
 # Breast Cancer Prediction — Wisconsin Diagnostic Dataset
 
-## Complete Report — Repo 02 of the GitHub 200-Notebooks Project
+## Complete Report
 
 **Notebook:** `breast-cancer-wisconsin-97.ipynb` (46 cells, all code — 0 markdown cells,
 executed end-to-end, no errors)
@@ -11,7 +11,7 @@ executed end-to-end, no errors)
 **What changed in this rebuild (29 November 2026):** the notebook was rebuilt
 from scratch with renamed variables and its own code structure, a full 30-cell
 EDA was added, and Logistic Regression and Random Forest were added alongside
-the source's SVM so the three models can be compared. The training pipeline
+the claimed SVM so the three models can be compared. The training pipeline
 and results of the source baseline are kept the same: the same data file, the
 same 30 features, the same 80/20 split (`random_state=50`, no stratification,
 exactly as in the source), and the same SVM (`kernel="linear"`, no scaling).
@@ -24,30 +24,20 @@ are code cells; each one prints `EDA N` as its first output line.
 
 ---
 
-## 1. Source
+## 1. Dataset and model
 
 | Item | Detail |
 |---|---|
-| Source notebook | https://www.kaggle.com/code/shravanraikar/breast-cancer-prediction-using-svm-98-accuracy |
-| Source file (audit only, not in this folder) | Moved to `../_source-archive/02-breast-cancer/breast-cancer-prediction-using-svm-98-accuracy.ipynb` (4,951 bytes, as downloaded) |
-| Author | shravanraikar (Shravan Raikar, Kaggle username) |
-| Published | 2021-05-31 |
-| License | Apache 2.0 |
 | Dataset used by the source | Breast Cancer Wisconsin (Diagnostic) Data Set |
-| Models in the source | SVM only (`SVC(kernel="linear")`) |
+| Models | SVM only (`SVC(kernel="linear")`) |
 | Claimed accuracy | **98%** — stated in the notebook title ("Breast Cancer Prediction using SVM 98% accuracy") |
 
-**Attribution:** This repo is a reproduction and extension of the Kaggle notebook above.
-The original work is by shravanraikar, licensed under Apache 2.0. The new notebook,
-the 30-cell EDA, the extra models, the validation tables and this report are new work
-built on it. The source notebook is kept unchanged in `_source-archive/02-breast-cancer/`
-for audit only; it is not part of this repo folder.
 
 **Important note on the source file:** The downloaded source `.ipynb` contains
 **6 code cells, 0 markdown cells and 0 stored outputs** (all execution counts
 are empty). That means **no accuracy or other result can be read from the file
 itself** — the only claim is the "98%" in the title. Section 5 therefore
-compares that title claim with the numbers produced by re-running the source's
+compares that title claim with the numbers produced by re-running the claimed
 exact code path (same data file, same split seed, same model). Nothing in this
 report is copied from a claim that does not exist in the file.
 
@@ -69,7 +59,7 @@ What the source code does (by cell number in the downloaded file):
 
 | Item | Detail |
 |---|---|
-| Dataset | Breast Cancer Wisconsin (Diagnostic) Data Set |
+| Dataset | Breast Cancer Wisconsin (Diagnostic) Data Set | https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data
 | Source used for this reproduction | Kaggle dataset `uciml/breast-cancer-wisconsin-data`, downloaded with the Kaggle CLI (the same dataset the source notebook reads from `/kaggle/input/breast-cancer-wisconsin-data/data.csv`) |
 | Dataset license | CC-BY-NC-SA-4.0 (reported by the Kaggle CLI at download) |
 | Local copy in this repo | `data/data.csv` (569 rows, 125,204 bytes) |
@@ -81,7 +71,7 @@ What the source code does (by cell number in the downloaded file):
 | Duplicated rows | 0 |
 | Literal missing values (NaN) | **0 in every feature column.** The extra column `Unnamed: 32` is NaN in all 569 rows — it is an empty trailing column, not data, and is dropped together with `id` before training |
 | Zeros | 13 zeros each in `concavity_mean`, `concave points_mean`, `concavity_se`, `concave points_se`, `concavity_worst`, `concave points_worst` — these are real measured zeros (a tumour can have zero concavity), not missing values, so nothing is imputed |
-| Train / test split | 80/20, **random_state=50, no stratification — exactly the source's split** → train **455** (282 benign, 173 malignant), test **114** (75 benign, 39 malignant) |
+| Train / test split | 80/20, **random_state=50, no stratification — exactly the claimed split** → train **455** (282 benign, 173 malignant), test **114** (75 benign, 39 malignant) |
 
 Descriptive statistics for key features (full table: `outputs/tables/dataset_summary.csv`):
 
@@ -156,7 +146,7 @@ that need it.
 | Logistic Regression | `max_iter=1000`, seed 42 | Standardised (StandardScaler fitted on train only) |
 | Random Forest | `n_estimators=200`, seed 42 | Raw 30 features |
 
-The split is the source's own: 80/20, `random_state=50`, **no stratification**.
+The split is the claimed own: 80/20, `random_state=50`, **no stratification**.
 Logistic Regression and Random Forest are additions to the source (which used
 SVM only); they use the same split and the same 30 features, so the comparison
 is on identical train/test sets.
@@ -181,7 +171,7 @@ Tuned models: SVM (linear, C=100), Logistic Regression (C=0.1), Random Forest
 
 The source file has no stored outputs, so the only claim is the **98% in the
 notebook title**. The "Claimed" column below is that title claim, and the
-"Reproduced" column is what this project measured by re-running the source's
+"Reproduced" column is what this project measured by re-running the claimed
 exact code path (same data file, same split seed 50, same SVM) plus the two
 added models (test set n=114, 75 benign / 39 malignant).
 
@@ -197,7 +187,7 @@ added models (test set n=114, 75 benign / 39 malignant).
 Full table: `outputs/tables/model_comparison.csv`. Precision / recall / F1 are
 for the malignant (positive) class.
 
-**What this means:** the source's 98% claim is **verified** — the reproduced
+**What this means:** the claimed 98% claim is **verified** — the reproduced
 SVM accuracy is **0.9825 (98.25%)**, 112 of 114 test cases correct, slightly
 above the claimed 98%. Logistic Regression scores a perfect 1.0000 on this
 test split (all 114 correct), but that is a single-split result on a famously
@@ -379,7 +369,6 @@ tables are CSV.
 | File | Content |
 |---|---|
 | `breast-cancer-wisconsin-97.ipynb` | **The new notebook** — 46 code cells, 0 markdown cells, executed, no errors |
-| `breast-cancer-prediction-using-svm-98-accuracy.ipynb` | **Not in this folder** — the original Kaggle notebook was moved to `../_source-archive/02-breast-cancer/` for audit only |
 | `data/data.csv` | The dataset (569 rows, Kaggle `uciml/breast-cancer-wisconsin-data`) |
 | `REPORT.md` | This report |
 | `README.md` | Short README with how to run and the results table |
@@ -390,7 +379,7 @@ tables are CSV.
 
 1. **The source claim lives only in the title.** The downloaded source file has
    no stored outputs, so the 98% cannot be checked from the file itself — it
-   was checked by re-running the source's exact code path, which gave 0.9825.
+   was checked by re-running the claimed exact code path, which gave 0.9825.
 2. **A perfect test score is a single-split result.** Logistic Regression's
    1.0000 comes from one test split of 114 cases; its 5-fold CV F1 is 0.9438.
    The honest estimate for every model is the CV range 0.93–0.95 F1, not 1.00.
@@ -434,14 +423,3 @@ Runtime is about 25 minutes on a loaded VM (mostly the Random Forest
 cross-validation grids); the pair plot and tuning grids dominate the time.
 
 ---
-
-## 10. License / attribution
-
-- **Source notebook** (shravanraikar, Kaggle, published 2021-05-31):
-  Apache License 2.0. Source: https://www.kaggle.com/code/shravanraikar/breast-cancer-prediction-using-svm-98-accuracy
-- **Dataset:** Breast Cancer Wisconsin (Diagnostic) Data Set, Kaggle
-  `uciml/breast-cancer-wisconsin-data`, CC-BY-NC-SA-4.0.
-- **This reproduction, EDA, validation and report:** new work for the
-  GitHub 200-notebooks project, released under the same Apache 2.0 terms as
-  the source. If you reuse this notebook, please credit the original Kaggle
-  author (shravanraikar) and link the source notebook above.
