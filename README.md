@@ -13,7 +13,6 @@ SVM scores **0.9825** accuracy.
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
 |---|---|---|---|---|---|
 | SVM (linear) — model | 0.9825 | 1.0000 | 0.9487 | 0.9737 | 0.9815 |
-| Logistic Regression | **1.0000** | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
 | Random Forest | 0.9474 | 0.9231 | 0.9231 | 0.9231 | 0.9968 |
 | SVM (linear, C=100, tuned) | 0.9737 | 1.0000 | 0.9231 | 0.9600 | 0.9791 |
 | Logistic Regression (C=0.1, tuned) | 0.9912 | 1.0000 | 0.9744 | 0.9870 | 0.9986 |
@@ -22,6 +21,15 @@ Precision / recall / F1 are for the malignant class. The perfect Logistic
 Regression test score is a single-split result — its 5-fold CV F1 is 0.9438,
 and Random Forest leads CV at 0.9537. Tuning did not help on the test set.
 Strongest features: concave points_worst, perimeter_worst, radius_worst.
+
+## Single-split artefact — do not cite
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|
+| Logistic Regression | **1.0000** | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+
+Untuned logistic regression scored 1.0000 on this one unstratified test split (n=114, seed 50). Its 5-fold CV F1 is 0.9438, so this perfect score is a single-split artefact, not a reliable result. Do not cite it as the model result. The headline result is the tuned logistic regression (C=0.1): accuracy 0.9912, malignant recall 0.9744, ROC-AUC 0.9986.
+
 ## Graphs
 ![Correlation heatmap](outputs/figures/eda11_correlation_heatmap.png)
 ![Ranked correlation with target](outputs/figures/eda25_feature_target_corr.png)
