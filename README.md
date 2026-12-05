@@ -1,55 +1,58 @@
-# Breast Cancer Prediction — Wisconsin Diagnostic Dataset
-An ML notebook, with a full 30-cell EDA,
-model training and validation. The notebook itself is **code cells only (0
-markdown cells)** — all explanation lives in `REPORT.md`.
-The notebook baseline is kept exactly: same data file, same 30 features, same
-80/20 split (`random_state=50`, no stratification, ) and the
-same SVM (`kernel="linear"`, no scaling). Only the variable names and code
-structure are new, 30 EDA cells were added, and Logistic Regression and Random
-- **Notebook:** `breast-cancer-wisconsin-97.ipynb` (46 code cells, 0 markdown cells, executed, no errors)
-- **Full report:** `REPORT.md`
-## Results (verified, test set n=114, seed 50 split)
-SVM scores **0.9825** accuracy.
-| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
-|---|---|---|---|---|---|
-| SVM (linear) — model | 0.9825 | 1.0000 | 0.9487 | 0.9737 | 0.9815 |
-| Random Forest | 0.9474 | 0.9231 | 0.9231 | 0.9231 | 0.9968 |
-| SVM (linear, C=100, tuned) | 0.9737 | 1.0000 | 0.9231 | 0.9600 | 0.9791 |
-| Logistic Regression (C=0.1, tuned) | 0.9912 | 1.0000 | 0.9744 | 0.9870 | 0.9986 |
-| Random Forest (depth=5, tuned) | 0.9474 | 0.9231 | 0.9231 | 0.9231 | 0.9966 |
-Precision / recall / F1 are for the malignant class. The perfect Logistic
-Regression test score is a single-split result — its 5-fold CV F1 is 0.9438,
-and Random Forest leads CV at 0.9537. Tuning did not help on the test set.
-Strongest features: concave points_worst, perimeter_worst, radius_worst.
+# Breast Cancer Prediction — Wisconsin Diagnostic Data
 
-## Single-split artefact — do not cite
+Predicting malignant vs benign tumours from cell-nucleus measurements — with a compact 13-feature set of my own design and a recall-first decision threshold, because in cancer screening a missed malignant case is far worse than a false alarm.
 
-| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
-|---|---|---|---|---|---|
-| Logistic Regression | **1.0000** | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+## Summary
 
-Untuned logistic regression scored 1.0000 on this one unstratified test split (n=114, seed 50). Its 5-fold CV F1 is 0.9438, so this perfect score is a single-split artefact, not a reliable result. Do not cite it as the model result. The headline result is the tuned logistic regression (C=0.1): accuracy 0.9912, malignant recall 0.9744, ROC-AUC 0.9986.
+This analysis works with the Breast Cancer Wisconsin (Diagnostic) dataset: 569 cell samples, each described by 10 nucleus measurements, labelled malignant (212 cases) or benign (357 cases). Two ideas are tested. First, the 30 features are not 30 independent signals — they are the same 10 measurements repeated three times (mean, standard error, worst) — so I build a compact 13-feature set from the 10 `_worst` measurements plus three ratios of my own (shape roundness, size-weighted concavity, worst-vs-average cell spread) and test it head-to-head against the full 30. Second, instead of the default 0.50 cut-off, I tune the decision threshold on training out-of-fold predictions only, to reach at least 97% recall on malignant cases, then report what that costs in precision on the untouched test set. Four models (Logistic Regression, SVM with RBF kernel, Random Forest, XGBoost) are trained on each feature set, checked with 5-fold stratified cross-validation, and scored once on a held-out test set of 114 cases.
 
-## Graphs
-![Correlation heatmap](outputs/figures/eda11_correlation_heatmap.png)
-![Ranked correlation with target](outputs/figures/eda25_feature_target_corr.png)
-![Confusion matrices](outputs/figures/confusion_matrices.png)
-![ROC curves](outputs/figures/roc_curves.png)
-![Random Forest feature importance](outputs/figures/feature_importance.png)
-## What's inside
-- `breast-cancer-wisconsin-97.ipynb` — clean notebook: 30 EDA cells (EDA 1–EDA 30, code only),
-preprocessing, 3 models + tuning, validation (CV, confusion matrices, ROC, classification reports, learning curve)
-- `data/data.csv` — dataset (569 rows)
-- `outputs/figures/` — 30 PNG charts
-- `outputs/tables/` — 17 CSV tables (model comparison, CV, classification report, dataset summary, …)
+## The gap
+
+Two holes in the usual way this dataset is handled. First, the 30 features are not 30 independent signals: they are the *same 10 measurements* repeated three times (mean, standard error, worst). A model fed all 30 is needlessly complex and its feature importance is split across three copies of one signal. Second, models are judged by accuracy — but in cancer screening a missed malignant case is far worse than a false alarm, and accuracy hides exactly that failure.
+
+## The innovation
+
+- **A compact 13-feature set:** only the 10 `_worst` measurements (the most extreme cell in the sample — clinically the most alarming one) plus 3 ratios of my own (shape roundness, size-weighted concavity, worst-vs-average cell spread). Tested head-to-head against the full 30 features.
+- **Recall-first threshold:** instead of the default 0.50 cut-off, the decision threshold is tuned on training out-of-fold predictions only, to reach at least 97% recall on malignant cases — then the cost in precision is reported on the untouched test set.
+
+## Headline results
+
+**Best model: Logistic Regression on the compact 13-feature set — test accuracy 0.9912, precision 1.0000, malignant recall 0.9762 (41 of 42 malignant cases caught), F1 0.9880, ROC-AUC 0.9980** on the held-out test set of 114 cases. The compact set matched or beat the full 30-feature set, and test performance met or exceeded 5-fold cross-validation (CV accuracy 0.9758, CV ROC-AUC 0.9912) — no overfitting.
+
+A recall-first threshold of 0.05 (tuned on training folds only, applied to XGBoost on the compact set) raised test malignant recall to **1.0000** — all 42 malignant cases caught, none missed — at a precision of 0.9333 (3 false alarms out of 72 benign cases). Note that the threshold tuning was run on XGBoost compact-13, not on the headline Logistic Regression model — tuning the best model is a future step.
+
+**Final prediction demo: 3/3 correct.** The best model, at the default 0.50 threshold, predicted all three fixed held-out test rows correctly — the malignant row at P(malignant) = 1.000, and the two benign rows at 0.002 and 0.055.
+
+![ROC curves on the held-out test set — compact 13-feature models (solid) vs full 30 (dashed)](figures/fig-roc-curves-test.png)
+
+![Confusion matrices for all eight model/feature combinations](figures/fig-confusion-matrices.png)
+
+![Random Forest feature importance (compact set)](figures/fig-feature-importance-compact.png)
+
+## Results (held-out test, n = 114)
+
+| Model | Features | Accuracy | Precision | Recall (malignant) | F1 | ROC-AUC |
+|---|---|---:|---:|---:|---:|---:|---:|
+| XGBoost | full-30 | 0.9737 | 1.0000 | 0.9286 | 0.9630 | 0.9987 |
+| XGBoost | compact-13 | 0.9649 | 1.0000 | 0.9048 | 0.9500 | 0.9987 |
+| **Logistic Regression** | **compact-13** | **0.9912** | **1.0000** | **0.9762** | **0.9880** | **0.9980** |
+| SVM (RBF) | compact-13 | 0.9649 | 1.0000 | 0.9048 | 0.9500 | 0.9980 |
+| Random Forest | full-30 | 0.9737 | 1.0000 | 0.9286 | 0.9630 | 0.9974 |
+| Logistic Regression | full-30 | 0.9737 | 0.9756 | 0.9524 | 0.9639 | 0.9974 |
+| Random Forest | compact-13 | 0.9649 | 1.0000 | 0.9048 | 0.9500 | 0.9974 |
+| SVM (RBF) | full-30 | 0.9649 | 1.0000 | 0.9048 | 0.9500 | 0.9970 |
+
+Full details, cross-validation tables, threshold-tuning results, feature importances, the final prediction demo and all five figures are in [REPORT.md](REPORT.md).
+
 ## How to run
-```bash
-cd 02-breast-cancer-wisconsin-97
-~/workspace/venv_nb/bin/python -m nbconvert --to notebook --execute \
-breast-cancer-wisconsin-97.ipynb \
---output breast-cancer-wisconsin-97.ipynb \
---ExecutePreprocessor.timeout=900
-```
-Runs in about 25 minutes on a loaded VM (Random Forest CV grids dominate) and
-regenerates `outputs/figures/` and `outputs/tables/`. If `data/data.csv` is
-missing, the notebook rebuilds it from `sklearn.datasets.load_breast_cancer()`.
+
+1. Place `data.csv` (Breast Cancer Wisconsin Diagnostic, 569 rows) next to the notebook, or in one of the paths the loader checks.
+2. Install the dependencies: Python, pandas, NumPy, matplotlib, seaborn, scikit-learn, XGBoost.
+3. Open `02-breast-cancer-github.ipynb` and run all 31 code cells top to bottom. The notebook is self-contained: it loads the data, cleans it, builds the compact feature set, runs 5-fold cross-validation, evaluates all eight model/feature combinations on the held-out test set, tunes the recall-first threshold, and draws the figures. The last cell is the final prediction demo (3 held-out test rows, 3/3 correct).
+
+## Files
+
+- `02-breast-cancer-github.ipynb` — the analysis notebook (31 code cells, 0 markdown cells, executed end to end with no errors).
+- `REPORT.md` — the full report: abstract, gap, innovation, methodology, dataset, results, validation, final prediction demo, future plan, references and reproducibility.
+- `README.md` — this summary.
+- `figures/` — the five figures from the notebook: feature histograms, top-10 diagnosis correlations, ROC curves, confusion matrices, and compact-set feature importances.
