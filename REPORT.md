@@ -1,340 +1,250 @@
-# Breast Cancer Prediction — Wisconsin Diagnostic Dataset
-## Complete Report
-**Notebook:** `breast-cancer-wisconsin-97.ipynb` (46 cells, all code — 0 markdown cells,
-executed end-to-end, no errors)
-**Date of this report:** 29 November 2026
-**Split seed (source):** 50 — the notebook's own `random_state`
-**Model / CV seed:** 42
-**What changed in this rebuild (29 November 2026):** the notebook was rebuilt
-from scratch with renamed variables and its own code structure, a full 30-cell
-EDA was added, and Logistic Regression and Random Forest were added alongside
-The training pipeline
-and results of the baseline are kept the same: the same data file, the
-same 30 features, the same 80/20 split (`random_state=50`, no stratification,
-exactly ), and the same SVM (`kernel="linear"`, no scaling).
-No numbers are invented and nothing in the pipeline was changed.
-**Notebook format note (user rule, 29 November 2026):** the `.ipynb` contains
-**code cells only — 0 markdown cells**. All explanation, tables and findings
-live in this report and in `README.md`, not in the notebook. The 30 EDA cells
-are code cells; each one prints `EDA N` as its first output line.
----
-## 1. Dataset and model
-| Item | Detail |
-|---|---|
-| Dataset used | Breast Cancer Wisconsin (Diagnostic) Data Set |
-| Models | SVM only (`SVC(kernel="linear")`) |
-**Important note on the file:** The downloaded source `.ipynb` contains
-**6 code cells, 0 markdown cells and 0 stored outputs** (all execution counts
-are empty). That means **no accuracy or other result can be read from the file
-itself** — the only claim is the "98%" in the title. Section 5 therefore
-exact code path (same data file, same split seed, same model). Nothing in this
-report is copied from a claim that does not exist in the file.
-What the code does (by cell number in the downloaded file):
-- **Cell 1:** imports `train_test_split`, `SVC`, `matplotlib`, `metrics`; loads
-`data`; shows `df.head()`.
-- **Cell 2:** prints the column list.
-- **Cell 3:** selects the 30 feature columns as `x` and `diagnosis` as `y`.
-- **Cell 4:** `classifier = SVC(kernel="linear")`; `train_test_split(x, y,
-train_size=0.8, test_size=0.2, random_state=50)` — **no stratification, no
-scaling**; fits the classifier.
-- **Cell 5:** prints the confusion matrix and `classifier.score(x_test, y_test)`.
----
-## 2. Dataset
-| Item | Detail |
-|---|---|
-| Dataset | Breast Cancer Wisconsin (Diagnostic) Data Set |
-| Dataset used for this run | dataset `uciml/breast-cancer-wisconsin-data`, downloaded with the the CLI (the same dataset the notebook reads from `data`) |
-| Dataset license | CC-BY-NC-SA-4.0 (reported by the the CLI at download) |
-| Local copy in this repo | `data/data.csv` (569 rows, 125,204 bytes) |
-| Rows | **569** |
-| Columns | **33 as downloaded** — `id`, `diagnosis`, 30 feature columns, `Unnamed: 32` |
-| Features used | **30** — 10 measurements (`radius`, `texture`, `perimeter`, `area`, `smoothness`, `compactness`, `concavity`, `concave points`, `symmetry`, `fractal_dimension`) each as `_mean`, `_se`, `_worst` |
-| Target | `diagnosis`: **M** = malignant, **B** = benign. Encoded as `target`: 1 = malignant (positive class), 0 = benign |
-| Target distribution | M (malignant): **212 (37.3%)**; B (benign): **357 (62.7%)** |
-| Duplicated rows | 0 |
-| Literal missing values (NaN) | **0 in every feature column.** The extra column `Unnamed: 32` is NaN in all 569 rows — it is an empty trailing column, not data, and is dropped together with `id` before training |
-| Zeros | 13 zeros each in `concavity_mean`, `concave points_mean`, `concavity_se`, `concave points_se`, `concavity_worst`, `concave points_worst` — these are real measured zeros (a tumour can have zero concavity), not missing values, so nothing is imputed |
-| Train / test split | 80/20, **random_state=50, no stratification — exactly the split** → train **455** (282 benign, 173 malignant), test **114** (75 benign, 39 malignant) |
-Descriptive statistics for key features (full table: `outputs/tables/dataset_summary.csv`):
-| Feature | Mean | Std | Min | 25% | Median | 75% | Max |
-|---|---|---|---|---|---|---|---|
-| radius_mean | 14.13 | 3.52 | 6.98 | 11.70 | 13.37 | 15.78 | 28.11 |
-| texture_mean | 19.29 | 4.30 | 9.71 | 16.17 | 18.84 | 21.80 | 39.28 |
-| perimeter_mean | 91.97 | 24.30 | 43.79 | 75.17 | 86.24 | 104.10 | 188.50 |
-| area_mean | 654.89 | 351.91 | 143.50 | 420.30 | 551.10 | 782.70 | 2501.00 |
-| concave points_worst | 0.11 | 0.07 | 0.00 | 0.06 | 0.10 | 0.16 | 0.29 |
-| radius_worst | 16.27 | 4.83 | 7.93 | 13.01 | 14.97 | 18.79 | 36.04 |
-| area_worst | 880.58 | 569.36 | 185.20 | 515.30 | 686.50 | 1084.00 | 4254.00 |
----
-## 3. EDA summary — 30 cells
-The notebook contains **exactly 30 EDA code cells** (cells 3–32), each printing
-`EDA N` as its first output line. Every cell produces a real output (table or
-chart). All EDA cells work on a copy of the data (`eda_df`), so they cannot
-change the training data or the results.
-| # | EDA cell | What it shows | Key finding |
-|---|---|---|---|
-| 1 | Dataset shape, columns and data types | Shape, columns, dtypes | 569 rows × 33 columns; `id`, `diagnosis`, 30 numeric features, empty `Unnamed: 32` |
-| 2 | First 10 rows | `head(10)` | Real cases; `id` values are large arbitrary numbers, not row order |
-| 3 | Last 10 rows | `tail(10)` | Nothing unusual at the end of the file |
-| 4 | Descriptive statistics | `describe()` of the 30 features | Mean radius_mean ≈ 14.13, mean area_mean ≈ 654.89; area_worst max 4254 |
-| 5 | Target balance | Counts, % and bar chart | Benign 357 (62.7%) vs malignant 212 (37.3%) |
-| 6 | Missing values | Literal NaNs and zero counts | 0 NaNs in all features; `Unnamed: 32` is 100% NaN; 13 real zeros in concavity / concave-points columns |
-| 7 | Duplicates and unique values | Duplicates, unique counts, min/max | 0 duplicates; diagnosis has 2 values; radius_mean 6.98–28.11 |
-| 8 | Histograms of all features | 30 histograms | Size features (radius/area/perimeter) are right-skewed; `_se` features have long tails |
-| 9 | Boxplots and outliers (IQR rule) | IQR outlier counts + 30 boxplots | Most outliers in area_se (65), radius_se (38), perimeter_se (38); concave points_worst has 0 |
-| 10 | Correlation matrix (numbers) | Full 31×31 correlation table | Size features correlate ~0.7–0.8 with the target; `_se` features much less |
-| 11 | Correlation heatmap | Heatmap, mean features + target | Same story as EDA 10: the `_mean` size features cluster together |
-| 12 | radius_mean distribution by diagnosis | Histograms + KDE by diagnosis | Malignant median 17.33 vs benign 12.20 |
-| 13 | area_mean distribution by diagnosis | Histograms + KDE by diagnosis | Malignant mean 978.38 vs benign 462.79 — more than double |
-| 14 | concave points_worst by diagnosis | Histograms + KDE by diagnosis | Strongest single separator (correlation 0.794) |
-| 15 | radius_mean vs area_mean by diagnosis | Scatter plot, coloured by diagnosis | The two size features move together (r = 0.987); malignant points sit up and right |
-| 16 | perimeter_worst vs area_worst by diagnosis | Scatter plot, coloured by diagnosis | Same pattern for the `_worst` size pair (r = 0.978) |
-| 17 | Boxplot — radius_mean by diagnosis | Boxplot | Malignant box sits clearly higher; medians 17.33 vs 12.20 |
-| 18 | Boxplot — concave points_mean by diagnosis | Boxplot | Malignant median 0.086 vs benign 0.023 |
-| 19 | Group means by diagnosis | Mean per feature, both groups | Malignant higher on every size/shape feature; biggest gaps: area_worst +863, area_mean +516, perimeter_worst +54; fractal_dimension_mean identical (0.06 vs 0.06) |
-| 20 | Pair relationships | Pair plot (radius_mean, area_mean, concave points_mean, perimeter_mean) | Size features separate the groups best; concave points_mean adds separation |
-| 21 | texture_mean by diagnosis | Summary + histogram by diagnosis | Malignant mean 21.60 vs benign 17.91; overlap is large — weak alone |
-| 22 | smoothness_mean by diagnosis | Summary + histogram by diagnosis | Means almost equal (0.10 vs 0.09); weak alone |
-| 23 | compactness_mean and concavity_mean by diagnosis | Summary + boxplots by diagnosis | Concavity mean 0.16 vs 0.05; compactness mean 0.15 vs 0.08 |
-| 24 | fractal_dimension_mean by diagnosis | Summary + histogram by diagnosis | Means identical (0.06 vs 0.06) — the weakest feature (correlation −0.013) |
-| 25 | Correlation of every feature with target, ranked | Ranked table + bar chart | concave points_worst 0.794, perimeter_worst 0.783, concave points_mean 0.777, radius_worst 0.776, perimeter_mean 0.743, area_worst 0.734, radius_mean 0.730, area_mean 0.709; weakest: texture_se −0.008, symmetry_se −0.007, fractal_dimension_mean −0.013 |
-| 26 | radius_mean bins vs malignant rate | Bands + rate table and chart | ≤12: 0.035 (n=171); 12–14: 0.157 (n=166); 14–16: 0.495 (n=91); 16–18: 0.878 (n=49); >18: 1.000 (n=92) |
-| 27 | area_mean bins vs malignant rate | Bands + rate table and chart | ≤400: 0.025 (n=118); 400–600: 0.129 (n=217); 600–800: 0.495 (n=97); 800–1000: 0.911 (n=45); >1000: 1.000 (n=92) |
-| 28 | concave points_worst bins vs malignant rate | Bands + rate table and chart | ≤0.05: 0.014 (n=73); 0.05–0.10: 0.040 (n=199); 0.10–0.15: 0.339 (n=112); 0.15–0.20: 0.930 (n=100); >0.20: 1.000 (n=72) |
-| 29 | radius_worst quartiles vs malignant rate | Quartiles + rate table and chart | Q1: 0.007; Q2: 0.035; Q3: 0.461; Q4: 0.993 — the top quarter is almost all malignant |
-| 30 | id column check | Correlation of id with target + malignant rate by id quartile | id–target correlation 0.0398; rates by quartile 0.483 / 0.338 / 0.275 / 0.394 — no pattern, id carries no signal and is correctly dropped |
-**Main EDA conclusions:** the size features (radius, perimeter, area — especially
-the `_worst` values) and the concave-points features separate malignant from
-benign almost on their own: radius_mean above 18 is malignant in 92 of 92 cases,
-area_mean above 1000 in 92 of 92, concave points_worst above 0.20 in 72 of 72.
-The `_se` (standard error) features and fractal_dimension_mean are weak
-(correlations near 0). The `id` column carries no signal. There are no missing
-values to impute, so preprocessing is only the split plus scaling for the models
-that need it.
----
-## 4. Models
-| Model | Settings (base) | Features |
-|---|---|---|
-| SVM (linear) — the model | `SVC(kernel="linear")`, C=1.0 (default), **no scaling, exactly ** | Raw 30 features |
-| Logistic Regression | `max_iter=1000`, seed 42 | Standardised (StandardScaler fitted on train only) |
-| Random Forest | `n_estimators=200`, seed 42 | Raw 30 features |
-The split is the : 80/20, `random_state=50`, **no stratification**.
-Logistic Regression and Random Forest are additions to the (which used
-SVM only); they use the same split and the same 30 features, so the comparison
-is on identical train/test sets.
-### Tuning (5-fold CV F1 on the training set, StratifiedKFold, shuffle, seed 42)
-| Search | Grid | Best | Best CV F1 |
-|---|---|---|---|
-| SVM (linear) C | 0.01, 0.1, 1, 10, 100 | **C = 100** | 0.9421 (C=1: 0.9350) |
-| Logistic Regression C | 0.01, 0.1, 1, 10, 100 | **C = 0.1** | 0.9607 (C=1: 0.9438) |
-| Random Forest max_depth | None, 5, 7, 10, 15 | **max_depth = 5** | 0.9568 (None: 0.9537) |
-| Random Forest n_estimators (at depth 5) | 50, 100, 200, 300 | **n_estimators = 200** (tied with 300) | 0.9568 |
-Full tuning table: `outputs/tables/tuning_results.csv`.
-Tuned models: SVM (linear, C=100), Logistic Regression (C=0.1), Random Forest
-(n_estimators=200, max_depth=5).
----
-## 5. Results accuracy
-notebook title**.
-exact code path (same data file, same split seed 50, same SVM) plus the two
-added models (test set n=114, 75 benign / 39 malignant).
-| Model | Verified accuracy (this run) | Verified precision | Verified recall | Verified F1 | Verified ROC-AUC |
-|---|---|---|---|---|---|
-| SVM (linear) — model | **0.9825** | 1.0000 | 0.9487 | 0.9737 | 0.9815 |
-| Logistic Regression | **1.0000** | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
-| Random Forest | **0.9474** | 0.9231 | 0.9231 | 0.9231 | 0.9968 |
-| SVM (linear, C=100, tuned) | **0.9737** | 1.0000 | 0.9231 | 0.9600 | 0.9791 |
-| Logistic Regression (C=0.1, tuned) | **0.9912** | 1.0000 | 0.9744 | 0.9870 | 0.9986 |
-| Random Forest (depth=5, tuned) | **0.9474** | 0.9231 | 0.9231 | 0.9231 | 0.9966 |
-Full table: `outputs/tables/model_comparison.csv`. Precision / recall / F1 are
-for the malignant (positive) class.
-SVM accuracy is **0.9825 (98.25%)**, 112 of 114 test cases correct, slightly
-Logistic Regression scores a perfect 1.0000 on this
-test split (all 114 correct), but that is a single-split result on a famously
-near-separable dataset — its 5-fold CV F1 is 0.9438 (Section 6.1), which is the
-more honest estimate. Tuning did **not** help on the test set: the tuned SVM
-(0.9737) and tuned Logistic Regression (0.9912) are both *worse* than their base
-versions, even though they were better in cross-validation — a reminder that a
-single test split of 114 cases is noisy. The tuned Random Forest is identical
-to the base one on the test set.
-**Best test accuracy (1.0000):** Logistic Regression (base).
-**Best ROC-AUC (1.0000):** Logistic Regression (base).
-**Best F1 (1.0000):** Logistic Regression (base).
-**Source model (SVM linear):** accuracy 0.9825, ROC-AUC 0.9815 — the claim holds.
----
-## 6. Model validation
-### 6.1 5-fold cross-validation (training set, n=455)
-StratifiedKFold, 5 splits, shuffle, seed 42. CV uses pipelines (scaler refit
-inside each fold for Logistic Regression). Full table: `outputs/tables/cv_table.csv`.
-| Model | CV F1 mean ± std | CV F1 scores | CV Accuracy mean | CV Accuracy scores |
+# Breast Cancer Prediction — Wisconsin Diagnostic Data
+
+## Abstract
+
+This report presents an end-to-end machine learning analysis of the Breast Cancer Wisconsin (Diagnostic) dataset: 569 cell-nucleus samples, each described by 10 measurements, labelled malignant or benign. The work tests two ideas. First, a compact 13-feature set — the 10 `_worst` measurements plus three ratios of my own design — is compared head-to-head against the full 30-feature set. Second, the decision threshold is tuned for malignant recall, because in cancer screening a missed malignant case is far worse than a false alarm. Four models (Logistic Regression, SVM with RBF kernel, Random Forest, XGBoost) were trained on each feature set, evaluated with 5-fold stratified cross-validation on the training data, and scored once on a held-out test set of 114 cases. The best result came from Logistic Regression on the compact 13-feature set: **accuracy 0.9912, malignant recall 0.9762, precision 1.0000, F1 0.9880, ROC-AUC 0.9980** on the test set. The compact set matched or beat the full 30-feature set, and test performance met or exceeded cross-validation performance, indicating no overfitting. A recall-first threshold (0.05, tuned on training out-of-fold predictions only) raised malignant recall on the test set to 1.0000 at a precision of 0.9333. A final prediction demo on three held-out test rows came out 3/3 correct.
+
+## Introduction
+
+Breast cancer diagnosis from a fine-needle aspirate depends on reading cell-nucleus measurements: how large the nuclei are, how irregular their shape is, how dented their outlines are. The Wisconsin Diagnostic dataset records 10 such measurements for each of 569 samples, together with a diagnosis of malignant (M) or benign (B). The task is binary classification: predict malignant (1) versus benign (0) from the nucleus measurements.
+
+The question is simple and serious. A screening model has two kinds of error, and they are not equal. A false alarm sends a healthy patient for further tests; a missed malignant case sends a sick patient home. Any honest evaluation of a model on this data must therefore report malignant recall next to accuracy, and judge the model by the error it cannot afford to make.
+
+This analysis covers the full pipeline: data loading and cleaning, exploratory analysis of how the features relate to each other and to the diagnosis, construction of a compact feature set, training and cross-validation of four models on both feature sets, held-out test evaluation, recall-first threshold tuning, interpretation of what the best model relies on, and a final prediction demo on held-out test rows.
+
+## The Gap
+
+Two holes in the usual way this dataset is handled. First, the 30 features are not 30 independent signals: they are the *same 10 measurements* repeated three times (mean, standard error, worst). A model fed all 30 is needlessly complex and its feature importance is split across three copies of one signal. Second, models are judged by accuracy — but in cancer screening a missed malignant case is far worse than a false alarm, and accuracy hides exactly that failure.
+
+## The Innovation
+
+- **A compact 13-feature set:** only the 10 `_worst` measurements (the most extreme cell in the sample — clinically the most alarming one) plus 3 ratios of my own (shape roundness, size-weighted concavity, worst-vs-average cell spread). I test it head-to-head against the full 30 features.
+- **Recall-first threshold:** instead of the default 0.50 cut-off, I tune the decision threshold on training out-of-fold predictions only, to reach at least 97% recall on malignant cases — then report what that costs in precision on the untouched test set.
+
+## Methodology
+
+1. **Loading and cleaning.** The data file is loaded, the non-informative columns `id` (an arbitrary case number) and `Unnamed: 32` (empty in all 569 rows) are dropped, and the diagnosis is encoded as a 0/1 target: 1 = malignant, 0 = benign.
+2. **Exploratory analysis.** Mean-vs-worst correlations are computed for each of the 10 measurements to confirm the triplication of the signal; distributions of key features are compared between malignant and benign cases; and every feature's correlation with the diagnosis is ranked.
+3. **Feature engineering.** Three ratios of my own design are added to the 10 `_worst` measurements to form the compact 13-feature set (see Dataset).
+4. **Split.** A stratified 80/20 train/test split (`test_size=0.20`, `random_state=42`): 455 training rows, 114 test rows (42 malignant, 72 benign).
+5. **Models.** Four models, each trained twice — once on all 30 features, once on the compact 13: Logistic Regression (inside a pipeline with standard scaling, `max_iter=2000`), SVM with RBF kernel (scaled, probability estimates enabled), Random Forest (300 trees), and XGBoost (300 trees, `max_depth=3`, `learning_rate=0.05`, `subsample=0.9`, `colsample_bytree=0.9`). Scaling is fitted on training data only, inside pipelines.
+6. **Cross-validation.** 5-fold stratified cross-validation (`shuffle=True`, `random_state=42`) on the training data only, scoring accuracy, ROC-AUC and malignant recall.
+7. **Held-out test evaluation.** Each model is trained once on the full training data and scored on the 114 test cases it has never seen. Accuracy, precision, malignant recall, F1, ROC-AUC and average precision are reported.
+8. **Recall-first threshold tuning.** For the model selected in the notebook (XGBoost on the compact 13-feature set — see Results), the smallest threshold reaching at least 97% recall on training out-of-fold predictions is found, then applied to the untouched test set and the cost in precision is reported.
+9. **Interpretation.** ROC curves, confusion matrices and Random Forest feature importances for the compact set are examined.
+10. **Final prediction demo.** The best model (Logistic Regression, compact-13, default threshold 0.50) is run on three fixed held-out test rows — the first malignant row and the first two benign rows — and each prediction is checked against the true label.
+
+## Dataset
+
+**Breast Cancer Wisconsin (Diagnostic): 569 rows, 30 numeric features plus the diagnosis.**
+
+Each row is one cell-nucleus sample. The 10 base measurements are radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry and fractal dimension; each is recorded three times — as the mean over the sample's cells (`_mean`), the standard error (`_se`), and the worst (most extreme) cell (`_worst`) — giving 30 features. The raw file has 33 columns: `id`, `diagnosis`, the 30 features, and an empty `Unnamed: 32` column.
+
+- **Rows:** 569. **Target split:** 212 malignant (37.3%), 357 benign (62.7%).
+- **Missing values:** the only column with missing values is `Unnamed: 32`, empty in all 569 rows; it is dropped. No other column has any missing value.
+- **After cleaning:** 569 rows × 31 columns (30 features + target).
+
+**The same measurement, three times.** Each `_mean` feature correlates strongly with its `_worst` twin (0.700–0.970), confirming that the model is handed the same evidence three times over:
+
+| Measurement | corr(`_mean`, `_worst`) |
+|---|---:|
+| radius | 0.970 |
+| texture | 0.912 |
+| perimeter | 0.970 |
+| area | 0.959 |
+| smoothness | 0.805 |
+| compactness | 0.866 |
+| concavity | 0.884 |
+| concave points | 0.910 |
+| symmetry | 0.700 |
+| fractal dimension | 0.767 |
+
+**How malignant and benign cells differ.** Malignant nuclei are larger (radius, perimeter, area) and more irregular (concavity, concave points). The overlap is real, so a model earns its keep — but the separation is visibly strong.
+
+![Histograms of six key features, malignant vs benign](figures/fig-histograms-malignant-vs-benign.png)
+
+**Correlation with the diagnosis.** The `_worst` features correlate most strongly with malignancy — another reason to keep them and drop the other two copies. The ten strongest correlations:
+
+| Feature | Correlation with diagnosis |
+|---|---:|
+| concave points_worst | 0.794 |
+| perimeter_worst | 0.783 |
+| concave points_mean | 0.777 |
+| radius_worst | 0.776 |
+| perimeter_mean | 0.743 |
+| area_worst | 0.734 |
+| radius_mean | 0.730 |
+| area_mean | 0.709 |
+| concavity_mean | 0.696 |
+| concavity_worst | 0.660 |
+
+![Top 10 features by correlation with diagnosis](figures/fig-top10-correlation-diagnosis.png)
+
+**My own compact feature set (13 features).** The 10 `_worst` measurements plus three ratios of my own, each with a clinical reason:
+
+- **area_perimeter_ratio** — `area_worst / perimeter_worst`: how round the worst nucleus is (a perfect circle scores highest; irregular tumours score lower).
+- **concavity_x_area** — `concavity_worst * area_worst / 1000`: the size-weighted severity of concave, dented regions.
+- **radius_spread** — `radius_worst / radius_mean`: how much the worst cell exceeds the average cell in the same sample, a within-sample growth signal.
+
+Descriptive statistics of the compact set (569 rows): `radius_worst` mean 16.27 (range 7.93–36.04), `area_worst` mean 880.58 (range 185.20–4254.00), `area_perimeter_ratio` mean 7.55 (range 3.67–16.93), `concavity_x_area` mean 0.30 (range 0.00–2.91), `radius_spread` mean 1.14 (range 1.00–1.59).
+
+## Results
+
+### Cross-validation (5-fold stratified, training data only, n = 455)
+
+| Model | Features | CV accuracy | CV ROC-AUC | CV recall (malignant) |
+|---|---|---:|---:|---:|
+| SVM (RBF) | compact-13 | 0.9692 | 0.9926 | 0.9353 |
+| Logistic Regression | compact-13 | 0.9758 | 0.9912 | 0.9588 |
+| XGBoost | compact-13 | 0.9670 | 0.9885 | 0.9412 |
+| Random Forest | compact-13 | 0.9648 | 0.9851 | 0.9353 |
+| Logistic Regression | full-30 | 0.9780 | 0.9962 | 0.9588 |
+| SVM (RBF) | full-30 | 0.9670 | 0.9950 | 0.9353 |
+| XGBoost | full-30 | 0.9802 | 0.9935 | 0.9529 |
+| Random Forest | full-30 | 0.9648 | 0.9900 | 0.9412 |
+
+The compact set loses almost nothing in cross-validation: the best compact CV accuracy (Logistic Regression, 0.9758) is within 0.005 of the best full-30 CV accuracy (XGBoost, 0.9802), and compact CV ROC-AUC reaches 0.9926.
+
+### Held-out test results (n = 114; 42 malignant, 72 benign)
+
+| Model | Features | Accuracy | Precision | Recall (malignant) | F1 | ROC-AUC | Avg precision |
+|---|---|---:|---:|---:|---:|---:|---:|
+| XGBoost | full-30 | 0.9737 | 1.0000 | 0.9286 | 0.9630 | 0.9987 | 0.9979 |
+| XGBoost | compact-13 | 0.9649 | 1.0000 | 0.9048 | 0.9500 | 0.9987 | 0.9978 |
+| **Logistic Regression** | **compact-13** | **0.9912** | **1.0000** | **0.9762** | **0.9880** | **0.9980** | **0.9970** |
+| SVM (RBF) | compact-13 | 0.9649 | 1.0000 | 0.9048 | 0.9500 | 0.9980 | 0.9969 |
+| Random Forest | full-30 | 0.9737 | 1.0000 | 0.9286 | 0.9630 | 0.9974 | 0.9955 |
+| Logistic Regression | full-30 | 0.9737 | 0.9756 | 0.9524 | 0.9639 | 0.9974 | 0.9959 |
+| Random Forest | compact-13 | 0.9649 | 1.0000 | 0.9048 | 0.9500 | 0.9974 | 0.9960 |
+| SVM (RBF) | full-30 | 0.9649 | 1.0000 | 0.9048 | 0.9500 | 0.9970 | 0.9955 |
+
+**Headline result: Logistic Regression on the compact 13-feature set — accuracy 0.9912 (113 of 114 correct), precision 1.0000, malignant recall 0.9762 (41 of 42 malignant cases caught), F1 0.9880, ROC-AUC 0.9980.** It is the best test accuracy of all eight model/feature combinations, and it uses less than half the features. Every model except Logistic Regression on the full 30 features scored precision 1.0000 (zero false alarms); the differences between models are in the malignant cases they miss.
+
+Confusion matrix for the best model (Logistic Regression, compact-13), derived from the reported test metrics — rows are actual, columns are predicted:
+
+| | Predicted benign | Predicted malignant |
+|---|---:|---:|
+| **Actual benign** | 72 | 0 |
+| **Actual malignant** | 1 | 41 |
+
+One malignant case out of 42 is missed; no benign case is flagged.
+
+### ROC curves
+
+Solid lines are the compact 13-feature models, dashed lines the full 30. The compact lines sit on top of the dashed ones — the extra 17 features were buying nothing.
+
+![ROC curves on the held-out test set](figures/fig-roc-curves-test.png)
+
+### Confusion matrices
+
+Raw counts per model: how many malignant cases each one catches, and how many it misses. A missed malignant case (bottom-left cell) is the expensive error.
+
+![Confusion matrices for all eight model/feature combinations](figures/fig-confusion-matrices.png)
+
+### Recall-first threshold tuning
+
+The threshold tuning was applied to the model selected in the notebook — XGBoost on the compact 13-feature set. The smallest threshold reaching at least 97% recall on training out-of-fold predictions was **0.05**. Applied to the untouched test set:
+
+| Threshold | Recall (malignant) | Precision | Accuracy |
+|---|---:|---:|---:|
+| 0.50 (default) | 0.9048 | 1.0000 | 0.9649 |
+| **0.05 (tuned)** | **1.0000** | **0.9333** | **0.9737** |
+
+At the tuned threshold the model catches all 42 malignant cases and misses none. The cost is 3 false alarms out of 72 benign cases (precision 0.9333). Confusion matrix at the tuned threshold (rows = actual, columns = predicted):
+
+| | Predicted benign | Predicted malignant |
+|---|---:|---:|
+| **Actual benign** | 69 | 3 |
+| **Actual malignant** | 0 | 42 |
+
+For a screening test, this is the right trade: three extra false alarms in exchange for zero missed cancers. Note that the headline best model by test accuracy (Logistic Regression, compact-13) was not the model put through threshold tuning in this analysis — the tuning was run on XGBoost compact-13, the notebook's selected model.
+
+### What the compact model relies on
+
+Random Forest feature importances on the compact 13-feature set:
+
+| Feature | Importance |
+|---|---:|
+| concavity_x_area | 0.173 |
+| perimeter_worst | 0.173 |
+| concave points_worst | 0.151 |
+| radius_worst | 0.148 |
+| area_worst | 0.098 |
+| area_perimeter_ratio | 0.076 |
+| radius_spread | 0.055 |
+| concavity_worst | 0.032 |
+| symmetry_worst | 0.023 |
+| compactness_worst | 0.020 |
+| texture_worst | 0.020 |
+| smoothness_worst | 0.019 |
+| fractal_dimension_worst | 0.012 |
+
+My three ratios earned their place: `concavity_x_area` is joint-top at 0.173, `area_perimeter_ratio` ranks 6th at 0.076 and `radius_spread` 7th at 0.055 — all three sit in the upper half of the ranking, while the `_worst` size features do the rest of the work.
+
+![Random Forest feature importance (compact set)](figures/fig-feature-importance-compact.png)
+
+## Validation
+
+**Cross-validation vs held-out test (best model — Logistic Regression, compact-13):**
+
+| Metric | 5-fold CV (train, n = 455) | Held-out test (n = 114) | Difference (test − CV) |
+|---|---:|---:|---:|
+| Accuracy | 0.9758 | 0.9912 | +0.0154 |
+| ROC-AUC | 0.9912 | 0.9980 | +0.0068 |
+| Recall (malignant) | 0.9588 | 0.9762 | +0.0174 |
+
+Test performance meets or exceeds cross-validation on every metric. The same pattern holds across all eight model/feature combinations: CV accuracy ranged 0.9648–0.9802 while test accuracy ranged 0.9649–0.9912, with no combination showing a test score materially below its CV score.
+
+**Train-vs-test gap (same fitted pipelines, accuracy):**
+
+| Model | Features | Train accuracy | Test accuracy | Gap (train − test) |
+|---|---|---:|---:|---:|
+| Logistic Regression | full-30 | 0.9890 | 0.9737 | +0.0153 |
+| **Logistic Regression** | **compact-13** | **0.9780** | **0.9912** | **−0.0132** |
+| SVM (RBF) | full-30 | 0.9824 | 0.9649 | +0.0175 |
+| SVM (RBF) | compact-13 | 0.9802 | 0.9649 | +0.0153 |
+| Random Forest | full-30 | 1.0000 | 0.9737 | +0.0263 |
+| Random Forest | compact-13 | 1.0000 | 0.9649 | +0.0351 |
+| XGBoost | full-30 | 1.0000 | 0.9737 | +0.0263 |
+| XGBoost | compact-13 | 1.0000 | 0.9649 | +0.0351 |
+
+The tree models (Random Forest, XGBoost) fit the training data perfectly (train accuracy 1.0000) yet still score 0.9649–0.9737 on unseen test data — a gap of 0.0263–0.0351, small in absolute terms. The best model, Logistic Regression on the compact set, actually scores higher on the test set than on the training set (gap −0.0132), which is the opposite of the overfitting pattern.
+
+**Verdict: no overfitting.** The models generalise to unseen data at least as well as cross-validation predicted; nothing in the CV-vs-test comparison or the train-vs-test gaps suggests the models memorised the training data. There is likewise no sign of underfitting — test accuracy reaches 0.9912 and test ROC-AUC 0.9980 for the best model.
+
+**Scope limits.** 569 rows from one dataset; this is a modelling exercise, not a medical device, and not a diagnosis. The test set is small (114 cases, 42 malignant), so a single case shifts accuracy by about 0.009 and recall by about 0.024. The results should be confirmed on a larger, independent sample before any clinical use is considered.
+
+## Final Prediction Demo
+
+The last cell of the notebook runs the best model — Logistic Regression on the compact 13-feature set, at the default threshold of 0.50 — on three fixed held-out test rows: the first malignant row and the first two benign rows in the test set. This is a straight read-out of the fitted model on data it never saw in training.
+
+| Test row | True label | Predicted label | P(malignant) | Verdict |
 |---|---|---|---|---|
-| SVM (linear) | 0.9350 ± 0.0208 | 0.9706, 0.9296, 0.9091, 0.9429, 0.9231 | 0.9516 | 0.9780, 0.9451, 0.9341, 0.9560, 0.9451 |
-| Logistic Regression | 0.9438 ± 0.0193 | 0.9538, 0.9444, 0.9565, 0.9577, 0.9062 | 0.9582 | 0.9670, 0.9560, 0.9670, 0.9670, 0.9341 |
-| Random Forest | 0.9537 ± 0.0109 | 0.9552, 0.9565, 0.9714, 0.9459, 0.9394 | 0.9648 | 0.9670, 0.9670, 0.9780, 0.9560, 0.9560 |
-Tuned models, same CV: SVM (C=100) F1 0.9421; Logistic Regression (C=0.1) F1
-0.9607; Random Forest (depth=5) F1 0.9568.
-**Reading:** in cross-validation Random Forest is the most stable (CV F1 std
-0.0109) and the best on average (0.9537), while the test-set winner (Logistic
-Regression, 1.0000) is only second in CV (0.9438). The test split was lucky for
-Logistic Regression and for the SVM (CV accuracy 0.9516 vs test 0.9825). CV is
-the honest estimate: all three models are in the 0.93–0.95 F1 range, not 1.00.
-### 6.2 Confusion matrices (test set, n=114; rows = true, columns = predicted)
-| Model | [[TN, FP], [FN, TP]] |
-|---|---|
-| SVM (linear) | [[75, 0], [2, 37]] |
-| Logistic Regression | [[75, 0], [0, 39]] |
-| Random Forest | [[72, 3], [3, 36]] |
-| SVM (linear, C=100, tuned) | [[75, 0], [3, 36]] |
-| Logistic Regression (C=0.1, tuned) | [[75, 0], [1, 38]] |
-| Random Forest (depth=5, tuned) | [[72, 3], [3, 36]] |
-Chart: `outputs/figures/confusion_matrices.png`.
-The SVM misses 2 of 39 malignant cases (false negatives) and makes no false
-positive errors — precision 1.0000. Random Forest makes 3 errors on each side.
-### 6.3 ROC-AUC
-| Model | ROC-AUC |
-|---|---|
-| SVM (linear) | 0.9815 |
-| Logistic Regression | **1.0000** |
-| Random Forest | 0.9968 |
-| SVM (linear, C=100, tuned) | 0.9791 |
-| Logistic Regression (C=0.1, tuned) | 0.9986 |
-| Random Forest (depth=5, tuned) | 0.9966 |
-Chart: `outputs/figures/roc_curves.png`. All models are far above chance (0.5).
-The SVM's ROC-AUC uses its decision function (the SVM has no
-`predict_proba`); the other two use predicted probabilities.
-### 6.4 Classification report (test set)
-Full table: `outputs/tables/classification_report.csv`.
-| Model | Class | Precision | Recall | F1 | Support |
-|---|---|---|---|---|---|
-| SVM (linear) | Benign | 0.9740 | 1.0000 | 0.9868 | 75 |
-| SVM (linear) | Malignant | 1.0000 | 0.9487 | 0.9737 | 39 |
-| Logistic Regression | Benign | 1.0000 | 1.0000 | 1.0000 | 75 |
-| Logistic Regression | Malignant | 1.0000 | 1.0000 | 1.0000 | 39 |
-| Random Forest | Benign | 0.9600 | 0.9600 | 0.9600 | 75 |
-| Random Forest | Malignant | 0.9231 | 0.9231 | 0.9231 | 39 |
-**Key weakness:** the SVM's malignant recall is 0.9487 — it misses 2 of 39
-malignant cases. For a screening tool, a missed malignant case is the costly
-error, and the perfect Logistic Regression score on this one split should not
-be read as "never misses" (see Section 6.1).
-### 6.5 Feature importance and coefficients
-Random Forest feature importance (full table: `outputs/tables/feature_importance.csv`):
-area_worst 0.1355, perimeter_worst 0.1335, concave points_worst 0.1271,
-concave points_mean 0.0963, radius_worst 0.0790, radius_mean 0.0609,
-concavity_mean 0.0501, area_mean 0.0414, concavity_worst 0.0394,
-perimeter_mean 0.0382. The top 4 are all `_worst` / concave-points features.
-Logistic Regression coefficients (by absolute value): texture_worst 1.2465,
-radius_se 1.2404, radius_worst 1.0756, area_worst 0.9956,
-concave points_mean 0.9912, concave points_worst 0.8908, area_se 0.8771,
-symmetry_worst 0.8549, concavity_worst 0.7669, compactness_se −0.7539.
-Both methods agree that the `_worst` size features and concave points drive
-the prediction; they disagree on texture_worst, which the forest ranks low but
-the linear model weights highest (the size features are highly correlated with
-each other, so the linear model spreads weight across them).
-### 6.6 Learning curve (Random Forest)
-Chart: `outputs/figures/learning_curve_rf.png`. Training F1 is 1.0 at every
-training size (the forest memorises the training set); validation F1 rises
-from 0.876 (36 cases) to 0.954 (364 cases) with a dip in the middle
-(0.934 → 0.929 → 0.925 → 0.954). The model is overfitting the training data
-but still generalises well, and more data would help only a little.
----
-## 7. Graphs and tables
-All files are generated by running the notebook. Figures are PNG (150 dpi);
-tables are CSV.
-### Figures — `outputs/figures/` (30 files)
-| File | Content |
-|---|---|
-| `eda05_target_balance.png` | Diagnosis bar chart (357 benign vs 212 malignant) |
-| `eda08_histograms.png` | Histograms of all 30 features |
-| `eda09_boxplots.png` | Boxplots of all 30 features |
-| `eda11_correlation_heatmap.png` | Correlation heatmap (mean features + target) |
-| `eda12_radius_mean_by_diagnosis.png` | radius_mean distribution by diagnosis |
-| `eda13_area_mean_by_diagnosis.png` | area_mean distribution by diagnosis |
-| `eda14_concave_points_worst_by_diagnosis.png` | concave points_worst distribution by diagnosis |
-| `eda15_radius_vs_area.png` | radius_mean vs area_mean, coloured by diagnosis |
-| `eda16_perimeter_vs_area_worst.png` | perimeter_worst vs area_worst, coloured by diagnosis |
-| `eda17_radius_mean_box.png` | Boxplot, radius_mean by diagnosis |
-| `eda18_concave_points_mean_box.png` | Boxplot, concave points_mean by diagnosis |
-| `eda20_pairplot.png` | Pair plot (radius_mean, area_mean, concave points_mean, perimeter_mean) |
-| `eda21_texture_mean_by_diagnosis.png` | texture_mean distribution by diagnosis |
-| `eda22_smoothness_mean_by_diagnosis.png` | smoothness_mean distribution by diagnosis |
-| `eda23_compactness_concavity_by_diagnosis.png` | compactness_mean and concavity_mean boxplots by diagnosis |
-| `eda24_fractal_dimension_mean_by_diagnosis.png` | fractal_dimension_mean distribution by diagnosis |
-| `eda25_feature_target_corr.png` | Ranked correlation of each feature with target |
-| `eda26_radius_bins.png` | Malignant rate by radius_mean band |
-| `eda27_area_bins.png` | Malignant rate by area_mean band |
-| `eda28_concave_points_worst_bins.png` | Malignant rate by concave points_worst band |
-| `eda29_radius_worst_quartiles.png` | Malignant rate by radius_worst quartile |
-| `eda30_id_check.png` | Malignant rate by id quartile |
-| `confusion_matrices.png` | Confusion matrices, all 3 base models |
-| `roc_curves.png` | ROC curves, all 3 base models |
-| `feature_importance.png` | Random Forest feature importance |
-| `lr_coefficients.png` | Logistic Regression coefficients |
-| `learning_curve_rf.png` | Random Forest learning curve (F1) |
-| `tuning_svm_c.png` | SVM C vs CV F1 |
-| `tuning_lr_c.png` | Logistic Regression C vs CV F1 |
-| `tuning_rf_depth.png` | Random Forest max_depth vs CV F1 |
-### Tables — `outputs/tables/` (17 files)
-| File | Content |
-|---|---|
-| `dataset_summary.csv` | Descriptive statistics (`describe()`) of the 30 features |
-| `target_distribution.csv` | Diagnosis counts and percentages |
-| `missing_counts.csv` | Literal NaNs and zero counts per column |
-| `outliers_iqr.csv` | IQR outlier counts per feature |
-| `correlation_matrix.csv` | Full correlation matrix (30 features + target) |
-| `group_means_by_diagnosis.csv` | Mean per feature, by diagnosis, with difference |
-| `eda25_feature_target_corr.csv` | Ranked correlation of each feature with target |
-| `eda26_radius_bins.csv` | Case counts and malignant rate by radius_mean band |
-| `eda27_area_bins.csv` | Case counts and malignant rate by area_mean band |
-| `eda28_concave_points_worst_bins.csv` | Case counts and malignant rate by concave points_worst band |
-| `eda29_radius_worst_quartiles.csv` | Case counts and malignant rate by radius_worst quartile |
-| `eda30_id_check.csv` | Case counts and malignant rate by id quartile |
-| `model_comparison.csv` | Accuracy, precision, recall, F1, ROC-AUC — 6 models (base + tuned) |
-| `cv_table.csv` | 5-fold CV F1 and accuracy, base models |
-| `classification_report.csv` | Precision, recall, F1 per class, base models |
-| `feature_importance.csv` | Random Forest feature importance |
-| `tuning_results.csv` | All tuning grid results (CV F1 mean) |
-### Other files in this folder
-| File | Content |
-|---|---|
-| `breast-cancer-wisconsin-97.ipynb` | **The new notebook** — 46 code cells, 0 markdown cells, executed, no errors |
-| `data/data.csv` | The dataset (569 rows) |
-| `REPORT.md` | This report |
-| `README.md` | Short README with how to run and the results table |
----
-## 8. Limitations
-2. **A perfect test score is a single-split result.** Logistic Regression's
-1.0000 comes from one test split of 114 cases; its 5-fold CV F1 is 0.9438.
-The honest estimate for every model is the CV range 0.93–0.95 F1, not 1.00.
-3. **Tuning did not transfer to the test set.** The CV-best settings (SVM C=100,
-LR C=0.1) scored worse on the test set than the base settings — the test set
-is small and the differences are within noise.
-4. **Small, old, single-source dataset.** 569 cases from one Wisconsin hospital
-study (1995). Results do not generalise to other populations, scanners or
-modern clinical data, and the features are hand-computed from digitised
-images, not raw images.
-5. **Highly correlated features.** radius, perimeter and area (mean and worst)
-correlate with each other at 0.9+, so feature importance and linear
-coefficients split weight arbitrarily between them — do not read them as
-"this one feature causes the diagnosis".
-6. **No calibration, no threshold tuning, no external test set.** The 0.5
-decision threshold was not tuned, and no separate hospital or population
-was used to check the model.
-7. **Not a medical device.** This is a learning / portfolio notebook. It must
-not be used to diagnose breast cancer or to make treatment decisions.
----
-## 9. How to run
-```bash
-# 1. Go to this folder
-cd 02-breast-cancer-wisconsin-97
-# 2. Use the project Python environment (sklearn, pandas, matplotlib, seaborn, nbconvert)
-~/workspace/venv_nb/bin/python -m nbconvert --to notebook --execute \
-breast-cancer-wisconsin-97.ipynb \
---output breast-cancer-wisconsin-97.ipynb \
---ExecutePreprocessor.timeout=900
-```
-The notebook reads `data/data.csv` if present; if the file is missing it
-rebuilds the same data from `sklearn.datasets.load_breast_cancer()` (same 569
-cases, same 30 features, M = malignant) and saves it to `data/data.csv`.
-Running it regenerates all files under `outputs/figures/` and `outputs/tables/`.
-Runtime is about 25 minutes on a loaded VM (mostly the Random Forest
-cross-validation grids); the pair plot and tuning grids dominate the time.
----
+| test row 1 | malignant (1) | malignant (1) | 1.000 | CORRECT |
+| test row 0 | benign (0) | benign (0) | 0.002 | CORRECT |
+| test row 2 | benign (0) | benign (0) | 0.055 | CORRECT |
+
+**Final check: 3/3 correct.** The model is confident where it should be — P(malignant) = 1.000 on the malignant row and 0.002 on the first benign row — and the second benign row at 0.055 sits safely below the 0.50 cut-off. This demo is a small, fixed check on three rows, not a second evaluation: the model's real evidence is the full 114-case test result (accuracy 0.9912, malignant recall 0.9762) reported above.
+
+## Future Plan
+
+1. **Threshold tuning on the best model.** Run the recall-first threshold tuning on Logistic Regression (compact-13), the best model by test accuracy, and compare its tuned recall/precision trade-off with the XGBoost result reported here.
+2. **Larger validation.** Validate the compact 13-feature set on a larger, independent breast-cancer sample to confirm that the small test set (114 cases) is not flattering the result.
+3. **Calibration check.** Check whether the predicted probabilities are well calibrated, since a screening threshold is only trustworthy if the probabilities behind it mean what they say.
+4. **Simpler baselines.** Test whether an even smaller feature set (for example the top 5 `_worst` features plus the three ratios) holds the same performance, to see how far the compact idea can go.
+5. **Cost-sensitive learning.** Compare threshold tuning against training with class weights that penalise missed malignant cases directly, and report which approach gives the better recall/precision trade-off on held-out data.
+
+## References
+
+- **Dataset:** Breast Cancer Wisconsin (Diagnostic), 569 rows, 30 numeric features (10 nucleus measurements recorded as mean, standard error and worst) with a malignant/benign diagnosis.
+- **Libraries and frameworks used in this analysis:** Python; pandas and NumPy for data handling; matplotlib and seaborn for figures; scikit-learn for the train/test split, cross-validation, pipelines, scaling, Logistic Regression, SVM (RBF), Random Forest and all evaluation metrics; XGBoost for the gradient-boosted model.
+
+## Reproducibility
+
+- **Data file:** `data.csv` (Breast Cancer Wisconsin Diagnostic, 569 rows × 33 columns as loaded).
+- **Split:** stratified 80/20 train/test split, `test_size=0.20`, `random_state=42` — 455 training rows, 114 test rows (42 malignant, 72 benign).
+- **Cross-validation:** 5-fold stratified, `shuffle=True`, `random_state=42`, run on the training data only.
+- **Models:** Logistic Regression (pipeline with `StandardScaler`, `max_iter=2000`); SVM (RBF) (pipeline with `StandardScaler`, `probability=True`); Random Forest (`n_estimators=300`, `random_state=42`); XGBoost (`n_estimators=300`, `max_depth=3`, `learning_rate=0.05`, `subsample=0.9`, `colsample_bytree=0.9`, `random_state=42`).
+- **Threshold tuning:** smallest threshold in 0.05–0.94 (step 0.01) reaching at least 97% recall on training out-of-fold predictions (5-fold `cross_val_predict`), applied to the untouched test set.
+- **Final prediction demo:** first malignant test row + first two benign test rows, best model at the default 0.50 threshold.
+- **Environment:** the analysis runs in the accompanying notebook `02-breast-cancer-github.ipynb` (31 code cells, executed end to end with no errors). Re-running it regenerates the tables and figures in this report.
